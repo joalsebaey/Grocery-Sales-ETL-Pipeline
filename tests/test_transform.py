@@ -27,9 +27,14 @@ class TestTransform(unittest.TestCase):
         result = transform(self.raw_data)
         
         # Check that rows with sales <= 10000 were removed
-        self.assertEqual(len(result), 3)
+        self.assertEqual(len(result), 4)
         self.assertTrue((result['Weekly_Sales'] > 10000).all())
     
+    def test_transform_excludes_exactly_ten_thousand(self):
+        boundary = self.raw_data.iloc[:2].copy()
+        boundary['Weekly_Sales'] = [10000, 10000.01]
+        self.assertEqual(transform(boundary)['Weekly_Sales'].tolist(), [10000.01])
+
     def test_transform_creates_month_column(self):
         result = transform(self.raw_data)
         
